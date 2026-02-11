@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Paper Shipyard | Oceanic Editions</title>
+    
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- TAILWIND -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- CONFIG -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F0F8FF',     /* Alice Blue */
+                        ink: '#0A2342',       /* Deep Navy */
+                        pencil: '#4B6E8A',    /* Faded Blue */
+                        accent: '#FF6B35',    /* Maritime Orange */
+                    },
+                    fontFamily: {
+                        doodle: ['"Architects Daughter"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    screens: {
+                        'xs': '475px',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- GLOBAL STYLES --- */
+        body {
+            background-color: #F0F8FF;
+            color: #0A2342;
+            overflow-x: hidden;
+            background-image: url("data:image/svg+xml,%3Csvg width='600' height='600' viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E");
+        }
+
+        /* --- NAVIGATION TRANSITIONS --- */
+        .page-view {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+        }
+        .page-view.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* --- CUSTOM CURSOR (Desktop Only) --- */
+        @media (pointer: fine) {
+            body { cursor: none; }
+            #cursor {
+                position: fixed; top: 0; left: 0;
+                width: 20px; height: 20px;
+                border: 2px solid #0A2342; border-radius: 50% 50% 0 50%;
+                transform: rotate(45deg); pointer-events: none; z-index: 9999;
+                transition: transform 0.1s ease-out; mix-blend-mode: multiply;
+            }
+            #cursor::after {
+                content: ''; position: absolute; bottom: -5px; right: -5px;
+                width: 4px; height: 4px; background: #FF6B35; border-radius: 50%;
+            }
+            body:active #cursor { transform: rotate(45deg) scale(0.8); background: #0A2342; }
+            
+            /* Custom Scrollbar */
+            ::-webkit-scrollbar { width: 6px; }
+            ::-webkit-scrollbar-track { background: #F0F8FF; }
+            ::-webkit-scrollbar-thumb { background: #0A2342; border-radius: 4px; }
+        }
+        @media (pointer: coarse) {
+            #cursor { display: none; }
+        }
+
+        /* --- DOODLE BORDERS --- */
+        .doodle-box {
+            border: 2px solid #0A2342;
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: 4px 4px 0px rgba(10, 35, 66, 0.1);
+        }
+        .doodle-box:hover {
+            border-radius: 2px 255px 3px 25px / 255px 5px 225px 3px;
+            box-shadow: 8px 8px 0px #0A2342;
+            transform: translateY(-4px) rotate(-0.5deg);
+        }
+
+        /* --- IMAGES --- */
+        .sketch-img {
+            filter: grayscale(100%) contrast(110%) brightness(1.1) sepia(10%) hue-rotate(180deg) saturate(50%);
+            transition: filter 0.5s ease;
+            mix-blend-mode: multiply;
+        }
+        .doodle-box:hover .sketch-img { filter: grayscale(0%) contrast(100%); }
+
+        /* --- TAPE EFFECT --- */
+        .tape {
+            background-color: rgba(220, 230, 240, 0.6);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            backdrop-filter: blur(2px);
+            transform: rotate(-2deg);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .float-anim { animation: float 6s ease-in-out infinite; }
+        
+    </style>
+</head>
+<body class="antialiased selection:bg-accent selection:text-white">
+
+    <!-- CURSOR (Desktop) -->
+    <div id="cursor"></div>
+
+    <!-- NAV -->
+    <nav class="fixed top-0 w-full z-50 px-4 md:px-6 py-4 flex flex-col md:flex-row justify-between items-center bg-paper/90 backdrop-blur-md border-b border-ink/10 transition-all duration-300">
+        <button onclick="showPage('home')" class="font-doodle text-xl md:text-3xl font-bold tracking-widest relative cursor-pointer group text-ink hover:text-accent transition-colors mb-2 md:mb-0">
+            The Paper Shipyard
+            <svg class="absolute -bottom-2 left-0 w-full h-3 group-hover:w-[110%] transition-all hidden md:block" viewBox="0 0 100 10" preserveAspectRatio="none">
+                <path d="M0 5 Q 50 15 100 5" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+        </button>
+        <div class="flex items-center space-x-6 font-serif italic text-base md:text-lg">
+            <button onclick="showPage('collection')" class="hover:text-accent decoration-wavy transition-colors cursor-pointer border-b-2 border-transparent hover:border-accent">The Fleet</button>
+            <button onclick="openInquiry()" class="doodle-box px-4 py-1 md:px-6 md:py-2 bg-transparent text-xs md:text-sm font-bold uppercase tracking-widest hover:bg-ink hover:text-white cursor-pointer">
+                Inquire
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================= -->
+    <!-- VIEW: HOME (Story & Gist)                 -->
+    <!-- ========================================= -->
+    <main id="home" class="page-view active">
+        
+        <!-- HERO -->
+        <header class="min-h-screen flex flex-col items-center justify-center text-center relative overflow-hidden pt-20">
+            <!-- Sketch Elements -->
+            <div class="absolute top-24 left-4 md:left-10 opacity-20 float-anim" style="animation-delay: 0s;">
+                <svg width="100" height="60" viewBox="0 0 100 60"><path d="M10,50 Q25,25 40,50 T70,50 T100,50" stroke="#0A2342" fill="none" stroke-width="1.5"/></svg>
+            </div>
+            <div class="absolute bottom-32 right-4 md:right-20 opacity-20 float-anim" style="animation-delay: 2s;">
+                <svg width="150" height="80" viewBox="0 0 100 60"><path d="M10,50 Q25,10 50,50 T90,50" stroke="#0A2342" fill="none" stroke-width="1.5"/></svg>
+            </div>
+
+            <div class="relative z-10 max-w-4xl px-6">
+                <p class="font-doodle text-lg md:text-xl mb-6 text-pencil rotate-[-2deg] inline-block bg-white px-4 py-1 shadow-sm border border-ink/20">
+                    Est. 2026 — Oceanic Architects
+                </p>
+                <h2 class="font-serif text-5xl md:text-8xl mb-6 leading-tight text-ink">
+                    We Build <br> <span class="italic text-accent relative inline-block">
+                        Myths
+                        <svg class="absolute -bottom-2 md:-bottom-4 left-0 w-full h-3 md:h-4" viewBox="0 0 100 10" preserveAspectRatio="none">
+                            <path d="M0 5 Q 25 10 50 5 T 100 5" stroke="#FF6B35" stroke-width="3" fill="none" />
+                        </svg>
+                    </span>
+                </h2>
+                <p class="font-serif text-lg md:text-2xl max-w-2xl mx-auto mb-10 text-ink/80 leading-relaxed">
+                    Most buy yachts to travel. Our clients buy them to escape reality.
+                    <br><span class="text-sm md:text-base text-pencil font-sans mt-2 block">Hand-drawn concepts. Steel realities.</span>
+                </p>
+                
+                <div class="flex flex-col md:flex-row gap-4 justify-center">
+                    <button onclick="document.getElementById('manifesto').scrollIntoView({behavior: 'smooth'})" 
+                            class="text-ink underline underline-offset-4 decoration-accent decoration-2 hover:opacity-70 font-doodle text-lg cursor-pointer">
+                        Read Our Story
+                    </button>
+                    <button onclick="showPage('collection')" 
+                            class="doodle-box px-8 py-4 text-lg font-doodle bg-ink text-white hover:bg-white hover:text-ink transition-all cursor-pointer">
+                        Open The Archive
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Waves -->
+            <div class="absolute bottom-0 w-full overflow-hidden leading-none z-0">
+                <svg class="relative block w-[200%] h-[80px] md:h-[120px] animate-[float_8s_linear_infinite]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="#0A2342" opacity="0.05"></path>
+                </svg>
+            </div>
+        </header>
+
+        <!-- THE MANIFESTO (Story Emotion) -->
+        <section id="manifesto" class="py-20 px-6 bg-white/50 border-t border-b border-ink/10">
+            <div class="max-w-3xl mx-auto text-center">
+                <h3 class="font-doodle text-3xl text-ink mb-8">The Philosophy</h3>
+                <p class="font-serif text-xl md:text-2xl italic leading-loose text-ink/80">
+                    "We do not believe in mass production. A vessel should be as unique as a fingerprint. 
+                    We sketch our dreams in navy ink, refining every line until it sings. 
+                    When you commission us, you are not buying a boat. You are capturing a feeling."
+                </p>
+                <div class="mt-8 flex justify-center">
+                    <div class="h-16 w-px bg-accent"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURED GIST -->
+        <section class="py-24 px-6 max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="font-sans text-xs font-bold tracking-[0.3em] text-pencil uppercase block mb-2">Curated Selections</span>
+                <h3 class="font-serif text-4xl md:text-5xl text-ink">From The Sketchbook</h3>
+            </div>
+            
+            <!-- Featured Grid (Top 4) -->
+            <div id="featured-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-6 lg:gap-8">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="text-center mt-16">
+                <button onclick="showPage('collection')" class="group relative inline-block">
+                    <span class="font-doodle text-2xl text-ink relative z-10">View All 14 Designs</span>
+                    <div class="absolute bottom-0 left-0 w-full h-3 bg-accent/30 -rotate-1 group-hover:h-full group-hover:rotate-2 transition-all duration-300"></div>
+                </button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="bg-ink text-paper py-12 text-center">
+            <h4 class="font-serif text-2xl italic mb-4">The Paper Shipyard</h4>
+            <p class="font-doodle text-sm opacity-60">Hand-crafted in 2026. Private Commissions Only.</p>
+        </footer>
+    </main>
+
+    <!-- ========================================= -->
+    <!-- VIEW: COLLECTION (Full Fleet)             -->
+    <!-- ========================================= -->
+    <main id="collection" class="page-view pt-32 pb-20">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <button onclick="showPage('home')" class="font-sans text-xs font-bold tracking-widest text-pencil hover:text-accent mb-4 block"><- RETURN TO HARBOR</button>
+                <h2 class="font-serif text-5xl md:text-6xl text-ink mb-4">The Complete Archive</h2>
+                <p class="font-doodle text-xl text-pencil">Filter by Class</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap justify-center gap-4 mb-16 font-doodle text-lg sticky top-20 z-40 bg-paper/95 py-3 backdrop-blur-md rounded-full max-w-fit mx-auto px-8 border border-ink/10 shadow-sm">
+                <button onclick="filterFleet('all')" class="filter-btn text-accent underline decoration-2 underline-offset-4 cursor-pointer">All</button>
+                <span class="text-ink/20">|</span>
+                <button onclick="filterFleet('yacht')" class="filter-btn hover:text-accent cursor-pointer">Yachts</button>
+                <span class="text-ink/20">|</span>
+                <button onclick="filterFleet('ship')" class="filter-btn hover:text-accent cursor-pointer">Ships</button>
+            </div>
+
+            <!-- Full Grid -->
+            <div id="collection-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div class="text-center mt-20">
+                <p class="font-serif italic text-ink/60">End of Archive</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================= -->
+    <!-- MODAL: BROCHURE (Carousel & Details)      -->
+    <!-- ========================================= -->
+    <div id="brochure-modal" onclick="if(event.target === this) closeBrochure()" class="fixed inset-0 z-[100] hidden bg-ink/80 flex items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300">
+        <!-- Brochure Container -->
+        <div class="doodle-box w-full max-w-5xl bg-paper relative flex flex-col max-h-[90vh] overflow-hidden shadow-2xl">
+            
+            <!-- Header (Fixed) -->
+            <div class="flex justify-between items-start p-6 md:p-8 border-b border-ink/10 bg-white/50">
+                <div>
+                    <span class="font-doodle text-accent text-xs tracking-widest uppercase block mb-1">Confidential Blueprint</span>
+                    <h2 id="modal-title" class="font-serif text-3xl md:text-5xl text-ink italic leading-none">Vessel Name</h2>
+                </div>
+                <button onclick="closeBrochure()" class="font-doodle text-xl font-bold border-2 border-ink rounded-full w-10 h-10 flex flex-shrink-0 items-center justify-center hover:bg-accent hover:text-white transition-colors cursor-pointer">X</button>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div class="overflow-y-auto p-6 md:p-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    
+                    <!-- Left: Details -->
+                    <div class="space-y-8 order-2 lg:order-1">
+                        <p id="modal-desc" class="font-serif text-xl md:text-2xl italic text-pencil leading-relaxed">
+                            "Description goes here..."
+                        </p>
+                        
+                        <!-- Specs -->
+                        <div class="doodle-box p-6 bg-white rotate-1 shadow-sm">
+                            <h4 class="font-serif font-bold text-lg border-b border-pencil/30 inline-block mb-4 text-ink">Technical Specs</h4>
+                            <div class="grid grid-cols-2 gap-4 font-sans text-sm text-ink/80">
+                                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-accent rounded-full"></div><span id="spec-len">Length: -</span></div>
+                                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-accent rounded-full"></div><span id="spec-spd">Speed: -</span></div>
+                                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-accent rounded-full"></div><span id="spec-guest">Guests: -</span></div>
+                                <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-accent rounded-full"></div><span id="spec-price" class="font-bold text-ink">Price: -</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Inquiry Button -->
+                        <div class="pt-4">
+                            <button id="modal-inquire-btn" onclick="openInquiryFromBrochure()" class="w-full md:w-auto doodle-box px-8 py-4 bg-ink text-white font-serif italic hover:bg-accent border-none text-lg transition-colors cursor-pointer">
+                                Request Commission ->
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Visuals (Carousel) -->
+                    <div class="relative min-h-[300px] lg:min-h-[400px] order-1 lg:order-2 flex flex-col items-center justify-center">
+                        
+                        <!-- Carousel Frame -->
+                        <div class="doodle-box p-2 bg-white rotate-1 w-full max-w-sm relative z-20 shadow-lg">
+                             <div class="relative h-48 md:h-64 overflow-hidden border border-ink">
+                                 <img id="modal-main-img" src="" class="w-full h-full object-cover transition-all duration-500">
+                                 
+                                 <!-- Classy Sea Ship Style Arrows -->
+                                 <button onclick="prevImage()" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-white/80 hover:bg-accent rounded-full border border-ink flex items-center justify-center z-30 transition-colors cursor-pointer group">
+                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-ink group-hover:text-white">
+                                         <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                                     </svg>
+                                 </button>
+                                 <button onclick="nextImage()" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-white/80 hover:bg-accent rounded-full border border-ink flex items-center justify-center z-30 transition-colors cursor-pointer group">
+                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-ink group-hover:text-white">
+                                         <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                                     </svg>
+                                 </button>
+                                 
+                                 <!-- Label Badge -->
+                                 <div id="image-label" class="absolute bottom-0 left-0 w-full bg-ink/80 text-white text-xs font-doodle py-1 text-center backdrop-blur-sm">Exterior View</div>
+                             </div>
+                             
+                             <!-- Dots -->
+                             <div class="flex justify-center gap-2 mt-3" id="carousel-dots">
+                                 <!-- Dots injected by JS -->
+                             </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <!-- Footer (Fixed) -->
+            <div class="p-4 bg-ink/5 border-t border-ink/10 flex justify-between items-center text-xs font-sans text-pencil uppercase tracking-widest">
+                <span>Ref: <span id="modal-ref" class="text-ink font-bold">#000</span></span>
+                <span>Status: Available</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- INQUIRY MODAL (With Vessel Selection) -->
+    <div id="inquiry-modal" onclick="if(event.target === this) closeInquiry()" class="fixed inset-0 z-[100] hidden bg-ink/80 flex items-center justify-center p-4 backdrop-blur-md cursor-zoom-out">
+        <div class="doodle-box bg-paper p-8 md:p-10 max-w-md w-full relative cursor-default shadow-2xl">
+            <button onclick="closeInquiry()" class="absolute top-4 right-4 text-ink hover:text-accent font-doodle text-xl cursor-pointer">X</button>
+            
+            <h2 class="font-serif text-3xl text-ink mb-2">Commission Request</h2>
+            <p class="font-doodle text-sm text-pencil mb-6">Direct line to our Private Office.</p>
+            
+            <form onsubmit="handleInquiry(event)" class="space-y-4">
+                <div>
+                    <label class="block font-doodle text-xs uppercase tracking-widest text-ink mb-1">Identity</label>
+                    <input type="text" required class="w-full bg-white border-2 border-ink p-3 font-sans focus:border-accent outline-none rounded-sm">
+                </div>
+                
+                <!-- Added Vessel Selection -->
+                <div>
+                    <label class="block font-doodle text-xs uppercase tracking-widest text-ink mb-1">Vessel of Interest</label>
+                    <div class="relative">
+                        <select id="inquiry-vessel" class="w-full bg-white border-2 border-ink p-3 font-sans focus:border-accent outline-none rounded-sm appearance-none cursor-pointer">
+                            <option value="General Inquiry">General Inquiry</option>
+                            <!-- Options populated by JS -->
+                        </select>
+                        <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-doodle text-xs uppercase tracking-widest text-ink mb-1">Contact Beacon</label>
+                    <input type="email" required class="w-full bg-white border-2 border-ink p-3 font-sans focus:border-accent outline-none rounded-sm">
+                </div>
+                <div>
+                    <label class="block font-doodle text-xs uppercase tracking-widest text-ink mb-1">Vision / Notes</label>
+                    <textarea rows="3" class="w-full bg-white border-2 border-ink p-3 font-sans focus:border-accent outline-none rounded-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-ink text-white font-serif italic text-lg py-3 hover:bg-accent transition-colors cursor-pointer mt-2">
+                    Send via Pneumatic Tube
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA (With Updated, Reliable Images) ---
+        const fleet = [
+            // YACHTS
+            { 
+                id: 1, type: 'yacht', name: "The Paper Swan", price: "$45M", 
+                images: [
+                    "https://images.unsplash.com/photo-1569263979104-865ab7cd8d13?w=800",
+                    "https://images.unsplash.com/photo-1621217036664-9964585c5df0?w=800",
+                    "https://plus.unsplash.com/premium_photo-1682145930960-d64d5cb3536d?w=800"
+                ],
+                desc: "A sleek titanium hull designed for speed and silence.", doodle: "Titanium", specs: { len: "65m", spd: "35kn", guests: "12" } 
+            },
+            { 
+                id: 2, type: 'yacht', name: "The Ink Blot", price: "$88M", 
+                images: [
+                    "https://images.unsplash.com/photo-1605281317010-fe5ffe798166?w=800",
+                    "https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?w=800",
+                    "https://images.unsplash.com/photo-1540946485063-a40da27545f8?w=800"
+                ],
+                desc: "Deep ocean explorer with reinforced glass viewing decks.", doodle: "Explorer", specs: { len: "85m", spd: "22kn", guests: "18" },
+                specialTag: "Unique Concept"
+            },
+            { id: 3, type: 'yacht', name: "Golden Stroke", price: "$120M", images: ["https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800", "https://images.unsplash.com/photo-1566375638412-07c0114a5041?w=800"], desc: "Luxury cruiser featuring 24k gold leaf accents and helipad.", doodle: "Luxury", specs: { len: "105m", spd: "24kn", guests: "24" }, specialTag: "Most Luxurious" },
+            { id: 4, type: 'yacht', name: "Graphite Ghost", price: "$65M", images: ["https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?w=800", "https://images.unsplash.com/photo-1516478177764-9fe5bd7e9717?w=800", "https://images.unsplash.com/photo-1616054881075-8025215c0379?w=800"], desc: "Stealth composite materials. Invisible to standard marine radar.", doodle: "Stealth", specs: { len: "70m", spd: "40kn", guests: "10" } },
+            { id: 5, type: 'yacht', name: "Doodler's Dream", price: "$200M", images: ["https://images.unsplash.com/photo-1516939884455-1445c8652f83?w=800", "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=800", "https://images.unsplash.com/photo-1565567709893-6e3436065584?w=800"], desc: "Avant-garde design pushing the boundaries of hydrodynamics.", doodle: "Future", specs: { len: "120m", spd: "30kn", guests: "30" } },
+            
+            // SHIPS - UPDATED IMAGES (Reliable Unsplash IDs) & RANDOMIZED (Except 7 & 13)
+            { id: 6, type: 'ship', name: "The Leviathan", price: "$500M", images: ["https://images.unsplash.com/photo-1552857497-75276d97ee19?w=800", "https://images.unsplash.com/photo-1594911772125-07fc7a2d8d9f?w=800", "https://images.unsplash.com/photo-1545465287-28d84a77ce4d?w=800"], desc: "Massive floating platform capable of extended autonomous voyages.", doodle: "Massive", specs: { len: "250m", spd: "18kn", guests: "100" }, specialTag: "The Massive" },
+            { id: 7, type: 'ship', name: "Titan Class", price: "$350M", images: ["https://images.unsplash.com/photo-1598449356475-b9f71db7d847?w=800", "https://images.unsplash.com/photo-1577700055106-96b42b102213?w=800", "https://images.unsplash.com/photo-1555524675-9c5936382756?w=800"], desc: "Industrial strength meets luxury living. Ice-class hull.", doodle: "Ice", specs: { len: "180m", spd: "16kn", guests: "50" } },
+            { id: 8, type: 'ship', name: "Noir Voyager", price: "$220M", images: ["https://images.unsplash.com/photo-1551250928-2f08a95d7b88?w=800", "https://images.unsplash.com/photo-1502452292211-13a30364d271?w=800", "https://images.unsplash.com/photo-1574626157121-6a2c3a598176?w=800"], desc: "Matte black finish with night-vision navigation systems.", doodle: "Night", specs: { len: "140m", spd: "25kn", guests: "40" }, specialTag: "Unique Concept" },
+            { id: 9, type: 'ship', name: "Pacific Wailer", price: "$180M", images: ["https://images.unsplash.com/photo-1566371486490-560ded23b5e4?w=800", "https://images.unsplash.com/photo-1522045610534-e4c1955fb93c?w=800", "https://images.unsplash.com/photo-1566838318109-17361cb4659f?w=800"], desc: "Eco-friendly propulsion with solar sail assist technology.", doodle: "Eco", specs: { len: "110m", spd: "20kn", guests: "25" } },
+            { id: 10, type: 'ship', name: "The Grid", price: "$410M", images: ["https://images.unsplash.com/photo-1534177616072-ef7dc12044f9?w=800", "https://images.unsplash.com/photo-1445264918619-58d6db9e9de2?w=800", "https://images.unsplash.com/photo-1524522173746-f628baad3644?w=800"], desc: "Modular deck systems allowing custom configurations.", doodle: "Tech", specs: { len: "200m", spd: "22kn", guests: "60" } },
+            { id: 11, type: 'ship', name: "Atlantic Star", price: "$150M", images: ["https://images.unsplash.com/photo-1629813350436-b6314be2069f?w=800", "https://images.unsplash.com/photo-1596778402284-8398c7b09521?w=800", "https://images.unsplash.com/photo-1508381831828-912f71661847?w=800"], desc: "Classic liner aesthetic updated with modern engineering.", doodle: "Classic", specs: { len: "130m", spd: "21kn", guests: "80" } },
+            { id: 12, type: 'ship', name: "Canvas Carrier", price: "$900M", images: ["https://images.unsplash.com/photo-1577579606277-2c93b4a22c4d?w=800", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800", "https://images.unsplash.com/photo-1516062423079-7ca13cdc7f5a?w=800"], desc: "The ultimate party vessel with multiple dance decks and pools.", doodle: "Fun", specs: { len: "300m", spd: "24kn", guests: "500" } },
+            { id: 13, type: 'ship', name: "The Eraser", price: "$1B", images: ["https://images.unsplash.com/photo-1598449356475-b9f71db7d847?w=800", "https://images.unsplash.com/photo-1568285949540-3bd140c6600c?w=800", "https://images.unsplash.com/photo-1615592389070-bcc97e05ad01?w=800"], desc: "Military-grade privacy and security suite included.", doodle: "Secure", specs: { len: "160m", spd: "45kn", guests: "15" } },
+            { id: 14, type: 'ship', name: "Pixel Pirate", price: "$85M", images: ["https://images.unsplash.com/photo-1564656627196-7c3e34bd7a4b?w=800", "https://images.unsplash.com/photo-1519069396781-67856d566373?w=800", "https://images.unsplash.com/photo-1612257993077-83a54c935ee5?w=800"], desc: "Aggressive styling with angular hull for radar deflection.", doodle: "Blocky", specs: { len: "90m", spd: "38kn", guests: "20" } },
+        ];
+
+        // --- NAVIGATION LOGIC ---
+        function showPage(pageId) {
+            document.querySelectorAll('.page-view').forEach(el => {
+                el.classList.remove('active');
+                setTimeout(() => { if (!el.classList.contains('active')) el.style.display = 'none'; }, 600);
+            });
+            const target = document.getElementById(pageId);
+            target.style.display = 'block';
+            setTimeout(() => target.classList.add('active'), 50);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- RENDER CARD ---
+        function createCard(item) {
+            const tagHTML = item.specialTag ? `
+                <div class="absolute top-2 right-2 bg-accent text-white text-[10px] font-bold px-3 py-1 z-30 shadow-md rotate-2 font-doodle border border-white tracking-widest uppercase">
+                    ${item.specialTag}
+                </div>` : '';
+
+            return `
+                <div class="group relative doodle-box p-4 bg-white hover:z-20 cursor-pointer transform transition-all duration-300" onclick="openBrochure(${item.id})">
+                    <div class="tape absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-6 bg-blue-100/50 rotate-1 shadow-sm z-30 backdrop-blur-sm border border-white/40"></div>
+                    
+                    <div class="h-56 md:h-64 overflow-hidden border-2 border-ink mb-4 relative bg-paper">
+                        ${tagHTML}
+                        <img src="${item.images[0]}" class="w-full h-full object-cover sketch-img transform group-hover:scale-110 transition-transform duration-700" loading="lazy">
+                        <div class="absolute bottom-2 right-2 bg-ink text-white px-2 py-1 font-doodle text-xs rotate-[-2deg]">#${item.doodle}</div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <p class="font-doodle text-xs text-pencil uppercase tracking-widest mb-1">${item.type.toUpperCase()}</p>
+                        <h3 class="font-serif text-2xl font-bold mb-2 group-hover:text-accent transition-colors italic text-ink">${item.name}</h3>
+                        <p class="font-doodle text-lg text-ink border-t border-dashed border-pencil pt-2 inline-block">${item.price}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- RENDER LISTS ---
+        function renderHome() {
+            // Select 4 specific items for the home page sketchbook with tags
+            const featuredIds = [3, 6, 2, 8];
+            const featured = fleet.filter(item => featuredIds.includes(item.id));
+            document.getElementById('featured-grid').innerHTML = featured.map(createCard).join('');
+        }
+        function renderCollection(items) {
+            const grid = document.getElementById('collection-grid');
+            grid.innerHTML = items.map(createCard).join('');
+        }
+        function filterFleet(type) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('text-accent', 'underline', 'decoration-2');
+                btn.classList.add('hover:text-accent');
+            });
+            event.target.classList.remove('hover:text-accent');
+            event.target.classList.add('text-accent', 'underline', 'decoration-2');
+            if (type === 'all') renderCollection(fleet);
+            else renderCollection(fleet.filter(i => i.type === type));
+        }
+
+        // --- POPULATE INQUIRY DROPDOWN ---
+        function populateInquiryDropdown() {
+            const select = document.getElementById('inquiry-vessel');
+            // Keep first option
+            select.innerHTML = '<option value="General Inquiry">General Inquiry</option>';
+            fleet.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.name;
+                opt.text = item.name;
+                select.appendChild(opt);
+            });
+        }
+
+        // --- CAROUSEL LOGIC ---
+        let currentBrochureImages = [];
+        let currentBrochureIndex = 0;
+        let currentBrochureItem = null;
+
+        function openBrochure(id) {
+            const item = fleet.find(f => f.id === id);
+            currentBrochureItem = item;
+            
+            // Populate Details
+            document.getElementById('modal-title').innerText = item.name;
+            document.getElementById('modal-desc').innerText = `"${item.desc}"`;
+            document.getElementById('modal-ref').innerText = `#SKETCH-${item.id}`;
+            document.getElementById('spec-len').innerText = `Length: ${item.specs.len}`;
+            document.getElementById('spec-spd').innerText = `Speed: ${item.specs.spd}`;
+            document.getElementById('spec-guest').innerText = `Guests: ${item.specs.guests}`;
+            document.getElementById('spec-price').innerText = `Price: ${item.price}`;
+            
+            // Setup Carousel
+            currentBrochureImages = item.images;
+            currentBrochureIndex = 0;
+            updateCarousel();
+            
+            document.getElementById('brochure-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateCarousel() {
+            const imgEl = document.getElementById('modal-main-img');
+            const labelEl = document.getElementById('image-label');
+            const dotsEl = document.getElementById('carousel-dots');
+            
+            imgEl.src = currentBrochureImages[currentBrochureIndex];
+            
+            // Update Label
+            if(currentBrochureIndex === 0) labelEl.innerText = "Exterior Profile";
+            else if(currentBrochureIndex === 1) labelEl.innerText = "Deck / Interior";
+            else labelEl.innerText = "Schematic / Detail";
+            
+            // Update Dots
+            dotsEl.innerHTML = currentBrochureImages.map((_, idx) => `
+                <div class="w-2 h-2 rounded-full border border-ink ${idx === currentBrochureIndex ? 'bg-ink' : 'bg-transparent'}"></div>
+            `).join('');
+        }
+
+        function nextImage() {
+            currentBrochureIndex = (currentBrochureIndex + 1) % currentBrochureImages.length;
+            updateCarousel();
+        }
+
+        function prevImage() {
+            currentBrochureIndex = (currentBrochureIndex - 1 + currentBrochureImages.length) % currentBrochureImages.length;
+            updateCarousel();
+        }
+
+        function closeBrochure() {
+            document.getElementById('brochure-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- INQUIRY LOGIC ---
+        function openInquiry(preSelectedVessel = null) {
+            const select = document.getElementById('inquiry-vessel');
+            if (preSelectedVessel) {
+                select.value = preSelectedVessel;
+            } else {
+                select.value = "General Inquiry";
+            }
+            document.getElementById('inquiry-modal').classList.remove('hidden');
+        }
+
+        function openInquiryFromBrochure() {
+            closeBrochure();
+            if (currentBrochureItem) {
+                openInquiry(currentBrochureItem.name);
+            } else {
+                openInquiry();
+            }
+        }
+
+        function closeInquiry() {
+            document.getElementById('inquiry-modal').classList.add('hidden');
+        }
+
+        function handleInquiry(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "Transmission Sent";
+            btn.classList.replace('bg-ink', 'bg-green-600');
+            setTimeout(() => {
+                closeInquiry();
+                e.target.reset();
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.replace('bg-green-600', 'bg-ink');
+                }, 500);
+            }, 1000);
+        }
+
+        // --- INIT ---
+        renderHome();
+        renderCollection(fleet);
+        populateInquiryDropdown();
+
+        // --- CURSOR FOLLOW ---
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            if(window.matchMedia("(pointer: fine)").matches) {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            }
+        });
+        document.querySelectorAll('a, button, .cursor-pointer').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(1.5) rotate(45deg)');
+            el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1) rotate(45deg)');
+        });
+
+    </script>
+</body>
+</html>
